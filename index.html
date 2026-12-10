@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f2f7">
+<title>Guardia</title>
+<style>
+:root{--bg:#f4f2f7;--card:#fff;--tx:#1d1b22;--mu:#6b6775;--ln:#e7e3ee;--ac:#6a1b9a;--acs:#f1e8f7}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);-webkit-tap-highlight-color:transparent;font-size:16px}
+main{max-width:560px;margin:0 auto;padding:18px 16px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 14px}
+header .t{font-size:14px;color:var(--mu);font-weight:600}
+header .t b{display:block;font-size:20px;color:var(--tx);font-weight:800;text-transform:capitalize}
+button{font:inherit;cursor:pointer}
+.yo{border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:7px}
+.hero{border-radius:24px;padding:22px 22px 20px;color:#16131b;box-shadow:0 8px 24px -14px rgba(40,10,60,.45)}
+.hero .et{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;opacity:.7}
+.hero .nom{font-size:46px;font-weight:850;line-height:1.02;margin:8px 0 6px;letter-spacing:-.01em}
+.hero .sub{font-size:16px;opacity:.85;line-height:1.35}
+.tag{display:inline-block;background:rgba(0,0,0,.15);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;margin-top:12px}
+.card{background:var(--card);border-radius:20px;padding:16px 16px 8px;margin-top:12px;border:1px solid var(--ln)}
+.card h2{font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.card.ahora{outline:2px solid var(--ac);outline-offset:-1px}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--ln)}
+.card h2+.fila,.card .fila:first-child{border-top:0}
+.dia{color:var(--mu);font-size:14px;line-height:1.25}
+.dia b{display:block;color:var(--tx);font-size:16px;font-weight:650}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-weight:650;font-size:15px;background:#f3f1f6;white-space:nowrap}
+.chip i{width:11px;height:11px;border-radius:50%;flex:none}
+.chip.vos{background:var(--acs);color:var(--ac)}
+.vacio{color:#b3afba}
+.mu{color:var(--mu);font-size:14px}
+.big{font-size:19px;font-weight:750;margin:2px 0 4px}
+.pad{padding-bottom:12px}
+.semhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.semhead .r{font-weight:700;font-size:16px}
+.pill{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;background:var(--ac);color:#fff;border-radius:999px;padding:3px 8px}
+.lista .it{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--ln);gap:10px}
+.lista .it:first-of-type{border-top:0}
+.lista .it b{display:block;font-size:16px}
+.cuenta{font-size:13px;font-weight:700;color:var(--ac);background:var(--acs);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.btn{display:block;width:100%;border:0;border-radius:15px;padding:15px;font-size:17px;font-weight:750;background:var(--ac);color:#fff;margin:12px 0 4px}
+.btn.sec{background:var(--acs);color:var(--ac)}
+.link{border:0;background:none;color:var(--ac);font-weight:700;padding:12px 0 6px;font-size:15px}
+.hora{display:flex;justify-content:space-between;align-items:center;padding:6px 0 12px}
+.hora input{font:inherit;font-size:20px;font-weight:700;border:1px solid var(--ln);border-radius:12px;padding:8px 10px;color:var(--tx);background:#faf9fc}
+.ok{color:#1b7a3a;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:130px;border:0;background:none;padding:9px 0 11px;font-size:12px;color:var(--mu);font-weight:700}
+nav button svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac)}
+.velo{position:fixed;inset:0;background:rgba(20,10,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.hoja{background:var(--card);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+.hoja h3{font-size:20px;margin-bottom:4px}
+.nombres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.nombres button{border:1px solid var(--ln);background:#faf9fc;border-radius:14px;padding:14px;font-size:17px;font-weight:700;display:flex;align-items:center;gap:9px}
+.nombres button i{width:14px;height:14px;border-radius:50%}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d1b22;color:#fff;padding:11px 18px;border-radius:999px;font-weight:650;font-size:15px;z-index:10;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-color-scheme:dark){
+:root{--bg:#141217;--card:#1f1c24;--tx:#f2eff6;--mu:#a29dab;--ln:#2f2b36;--ac:#d39bf0;--acs:#3a2a45}
+.chip{background:#2a2630}.chip.vos{color:#f0d9ff}
+nav{background:rgba(31,28,36,.95)}
+.hora input,.nombres button{background:#2a2630}
+.btn{color:#1d1028}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+let COL=JSON.parse(localStorage.getItem('colores')||'null')||window.COLORES_LOCAL||{};
+let NOMBRES=Object.keys(COL);
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const APP=!!window.Android;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SEMANAS=null;
+let yo=localStorage.getItem('yo')||'';
+let vista='hoy', verAnteriores=false;
+
+const fecha=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const mas=(f,n)=>{const x=new Date(f);x.setDate(x.getDate()+n);return x};
+const hoy=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const corta=f=>f.getDate()+'/'+(f.getMonth()+1);
+const larga=f=>f.getDate()+' de '+MES[f.getMonth()];
+function rango(a,b){return a.getMonth()===b.getMonth()?`${a.getDate()} al ${larga(b)}`:`${larga(a)} al ${larga(b)}`}
+const rangoSem=s=>{const a=fecha(s.ini);return rango(a,mas(a,6))};
+const base=t=>NOMBRES.find(n=>t&&t.startsWith(n))||t;
+
+function semanaActual(){
+  const t=new Date();let ref=hoy();
+  if(t.getDay()===1&&t.getHours()<7)ref=mas(ref,-1); // la noche del domingo termina el lunes a las 7
+  return SEMANAS.findIndex(s=>{const a=fecha(s.ini);return ref>=a&&ref<mas(a,7)});
+}
+function faltan(f){
+  const d=Math.round((f-hoy())/864e5);
+  return d<=0?'hoy':d===1?'mañana':d<14?`en ${d} días`:`en ${Math.round(d/7)} semanas`;
+}
+function chip(t){
+  if(!t)return '<span class="vacio">—</span>';
+  const n=base(t);
+  return `<span class="chip${n===yo?' vos':''}"><i style="background:${COL[n]||'#ccc'}"></i>${esc(t)}</span>`;
+}
+const fila=(a,b)=>`<div class="fila"><div class="dia">${a}</div><div>${b}</div></div>`;
+function sabado(s){
+  if(s.sp)return[['Sábado · SP',s.sm]];
+  if(s.une)return[['Sábado',s.sm]];
+  return[['Sáb. mañana',s.sm],['Sáb. tarde',s.st]];
+}
+function finde(s){
+  const a=fecha(s.ini),sa=mas(a,5),do_=mas(a,6);
+  return sabado(s).map(([e,n])=>fila(`<b>${e}</b>${corta(sa)}`,chip(n))).join('')+fila(`<b>Domingo</b>${corta(do_)}`,chip(s.dp));
+}
+function bloquesGN(n){
+  const r=[];
+  SEMANAS.forEach((s,i)=>{if(s.gn!==n)return;const u=r[r.length-1];if(u&&u.fin===i-1)u.fin=i;else r.push({ini:i,fin:i})});
+  return r.map(b=>({...b,desde:fecha(SEMANAS[b.ini].ini),hasta:mas(fecha(SEMANAS[b.fin].ini),6)}));
+}
+function sabadosDe(n){
+  const r=[];
+  SEMANAS.forEach(s=>{const sa=mas(fecha(s.ini),5);sabado(s).forEach(([e,p])=>{if(base(p)===n)r.push({f:sa,e,p})})});
+  return r;
+}
+
+function vHoy(){
+  const i=semanaActual();
+  if(i<0)return `<div class="card pad"><div class="big">Sin datos para hoy</div><div class="mu">La planilla va del 3 de agosto de 2026 al 4 de julio de 2027.</div></div>`;
+  const s=SEMANAS[i],n=s.gn;
+  let h=`<section class="hero" style="background:${COL[n]}">
+    <div class="et">De guardia esta semana</div>
+    <div class="nom">${esc(n)}</div>
+    <div class="sub">Guardia nocturna · del ${rangoSem(s)}</div>
+    ${n===yo?'<div class="tag">Sos vos</div>':''}
+  </section>`;
+  h+=`<div class="card"><h2>Este fin de semana</h2>${finde(s)}</div>`;
+  if(yo){
+    const t=hoy(),b=bloquesGN(yo);
+    const ahora=b.find(x=>x.desde<=t&&t<=x.hasta);
+    const prox=b.find(x=>x.desde>t);
+    if(ahora)h+=`<div class="card pad"><h2>Tu guardia</h2><div class="big">Estás de guardia hasta el ${DIA[ahora.hasta.getDay()]} ${larga(ahora.hasta)}</div></div>`;
+    else if(prox)h+=`<div class="card pad"><h2>Tu próxima guardia</h2><div class="it" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="big">Del ${rango(prox.desde,prox.hasta)}</div><span class="cuenta">${faltan(prox.desde)}</span></div></div>`;
+  }else{
+    h+=`<div class="card pad"><h2>Personalizá</h2><div class="mu">Elegí tu nombre para ver tus guardias y activar alarmas.</div><button class="btn sec" onclick="elegir()">Elegir mi nombre</button></div>`;
+  }
+  const p=SEMANAS[i+1];
+  if(p)h+=`<div class="card"><h2>Semana que viene · ${rangoSem(p)}</h2>${fila('<b>Guardia</b>nocturna',chip(p.gn))}${finde(p)}</div>`;
+  return h;
+}
+
+function vMias(){
+  if(!yo)return `<div class="card pad"><div class="big">¿Quién sos?</div><div class="mu">Elegí tu nombre para ver tus guardias.</div><button class="btn" onclick="elegir()">Elegir mi nombre</button></div>`;
+  const t=hoy();
+  const b=bloquesGN(yo).filter(x=>x.hasta>=t);
+  const sa=sabadosDe(yo).filter(x=>x.f>=t);
+  let h=`<section class="hero" style="background:${COL[yo]}"><div class="et">Mis guardias</div><div class="nom">${esc(yo)}</div>
+    <div class="sub">${b.length} guardias nocturnas por delante</div></section>`;
+  h+=`<div class="card lista"><h2>Guardia nocturna (GN)</h2>`+(b.length?b.map(x=>{
+    const sem=x.fin-x.ini+1,dentro=x.desde<=t;
+    return `<div class="it"><div><b>Del ${rango(x.desde,x.hasta)}</b><span class="mu">${sem>1?sem+' semanas seguidas':'1 semana'}</span></div><span class="cuenta">${dentro?'ahora':faltan(x.desde)}</span></div>`;
+  }).join(''):'<div class="it mu">No tenés más guardias en la planilla.</div>')+`</div>`;
+  if(sa.length)h+=`<div class="card lista"><h2>Sábados</h2>`+sa.map(x=>`<div class="it"><div><b>${DIA[6]} ${larga(x.f)}</b><span class="mu">${esc(x.e.replace('Sáb. ','').replace('Sábado · ','').replace('Sábado','día'))}${x.p!==yo?' · '+esc(x.p.slice(yo.length).trim()):''}</span></div><span class="cuenta">${faltan(x.f)}</span></div>`).join('')+`</div>`;
+  return h;
+}
+
+function vPlanilla(){
+  const i=Math.max(0,semanaActual());
+  const desde=verAnteriores?0:i;
+  let h=verAnteriores?'':`<button class="link" onclick="verAnteriores=true;pintar()">Ver semanas anteriores</button>`;
+  for(let k=desde;k<SEMANAS.length;k++){
+    const s=SEMANAS[k],act=k===semanaActual();
+    h+=`<div class="card${act?' ahora':''}" ${act?'id="actual"':''} style="border-left:6px solid ${COL[s.gn]}">
+      <div class="semhead"><span class="r">${rangoSem(s)}</span>${act?'<span class="pill">Esta semana</span>':''}</div>
+      ${fila('<b>Guardia</b>nocturna',chip(s.gn))}${finde(s)}</div>`;
+  }
+  const act=localStorage.getItem('act');
+  h+=`<div class="mu" style="text-align:center;margin-top:18px">${act?'Actualizado el '+esc(act):'Datos incluidos en la app'}<br>
+    <button class="link" onclick="localStorage.removeItem('clave');pedirClave()">${localStorage.getItem('clave')?'Cambiar clave':'Ingresar clave para recibir cambios'}</button></div>`;
+  return h;
+}
+
+function alarmas(){
+  const hh=localStorage.getItem('hora')||'09:00';const[H,M]=hh.split(':').map(Number);
+  const t=new Date();
+  return bloquesGN(yo).map(b=>{const f=mas(b.desde,-1);f.setHours(H,M,0,0);
+    return{t:f.getTime(),f,txt:`Mañana arranca tu guardia nocturna (del ${rango(b.desde,b.hasta)})`}}).filter(a=>a.f>t);
+}
+function vAlarmas(){
+  if(!APP)return `<div class="card pad"><div class="big">Alarmas en el celu</div><div class="mu">Las alarmas suenan desde la app del celular. En la PC solo se consulta la planilla.</div></div>`;
+  if(!yo)return vMias();
+  const hh=localStorage.getItem('hora')||'09:00';
+  const lista=alarmas();
+  const activas=Android.programadas('guardia');
+  const al=JSON.stringify(lista.map(a=>({t:a.t,txt:a.txt})));
+  const ok=activas===al&&lista.length;
+  const dOn=localStorage.getItem('diario')==='1',dh=localStorage.getItem('horaDiaria')||'21:00';
+  let h=`<div class="card pad"><h2>Cada noche</h2>
+    <div class="hora"><div><b>Quién está de guardia</b><div class="mu">Aviso diario. El lunes te dice quién entra.</div></div>
+    <input type="time" value="${dh}" onchange="localStorage.setItem('horaDiaria',this.value);sincDiario();pintar()"></div>
+    <button class="btn ${dOn?'sec':''}" onclick="localStorage.setItem('diario','${dOn?'0':'1'}');sincDiario();aviso('${dOn?'Aviso diario apagado':'Aviso diario activado'}');pintar()">${dOn?'Apagar aviso diario':'Activar aviso diario'}</button></div>`;
+  h+=`<div class="card pad"><h2>Mi guardia · aviso el día anterior</h2>
+    <div class="hora"><div><b>Hora del aviso</b><div class="mu">Suena hasta que lo apagues</div></div>
+    <input type="time" value="${hh}" onchange="localStorage.setItem('hora',this.value);pintar()"></div>
+    ${ok?'<div class="ok">✓ Alarmas activadas</div>':`<button class="btn" onclick="activar()">${activas!=='[]'?'Actualizar alarmas':'Activar alarmas'}</button>`}
+    <button class="btn sec" onclick="Android.probar();aviso('Suena en 10 segundos')">Probar alarma</button></div>`;
+  h+=`<div class="card lista"><h2>Próximas alarmas</h2>`+(lista.length?lista.map(a=>`<div class="it"><div><b>${DIA[a.f.getDay()]} ${larga(a.f)}, ${hh}</b><span class="mu">${esc(a.txt.replace('Mañana arranca tu guardia nocturna ',''))}</span></div><span class="cuenta">${faltan(a.f)}</span></div>`).join(''):'<div class="it mu">No hay guardias por delante.</div>')+`</div>`;
+  return h;
+}
+function activar(){
+  const l=alarmas().map(a=>({t:a.t,txt:a.txt}));
+  Android.programar('guardia',JSON.stringify(l));aviso(l.length+' alarmas activadas');pintar();
+}
+function diarios(){
+  const[H,M]=(localStorage.getItem('horaDiaria')||'21:00').split(':').map(Number);
+  const ahora=new Date(),r=[];
+  for(let k=0;k<45;k++){
+    const f=mas(hoy(),k);f.setHours(H,M,0,0);if(f<=ahora)continue;
+    const i=SEMANAS.findIndex(s=>{const a=fecha(s.ini);return f>=a&&f<mas(a,7)});if(i<0)continue;
+    const n=SEMANAS[i].gn,ant=i>0?SEMANAS[i-1].gn:null;
+    let txt=n===yo?'Esta noche estás vos de guardia':`Esta noche está de guardia ${n}`;
+    if(f.getDay()===1&&ant&&ant!==n)txt=n===yo?`Hoy entrás vos de guardia (sale ${ant})`:`Hoy entra ${n} de guardia (sale ${ant})`;
+    r.push({t:f.getTime(),txt});
+  }
+  return r;
+}
+function sincDiario(){
+  if(!APP)return;
+  Android.programar('diario',localStorage.getItem('diario')==='1'?JSON.stringify(diarios()):'[]');
+}
+
+function elegir(){
+  const v=document.createElement('div');v.className='velo';
+  v.innerHTML=`<div class="hoja"><h3>¿Quién sos?</h3><div class="mu">Se guarda en este dispositivo.</div><div class="nombres">${
+    NOMBRES.map(n=>`<button data-n="${n}"><i style="background:${COL[n]}"></i>${n}</button>`).join('')}</div></div>`;
+  v.onclick=e=>{const b=e.target.closest('button');if(b){yo=b.dataset.n;localStorage.setItem('yo',yo);pintar()}if(b||e.target===v)v.remove()};
+  document.body.appendChild(v);
+}
+function aviso(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(aviso.k);aviso.k=setTimeout(()=>x.classList.remove('on'),2200)}
+
+const ICON={
+  hoy:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  mias:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  planilla:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  alarmas:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/>'
+};
+const VISTAS={hoy:['Hoy',vHoy],mias:['Mías',vMias],planilla:['Planilla',vPlanilla],alarmas:['Alarmas',vAlarmas]};
+function pintar(){
+  const t=new Date();
+  $('#app').innerHTML=`<header><div class="t">${DIA[t.getDay()]} ${larga(t)}<b>${VISTAS[vista][0]==='Hoy'?'Guardia':VISTAS[vista][0]}</b></div>
+    <button class="yo" onclick="elegir()">${yo?`<i style="width:10px;height:10px;border-radius:50%;background:${COL[yo]}"></i>${yo}`:'Elegir nombre'}</button></header>`+VISTAS[vista][1]();
+  $('#nav').innerHTML=Object.entries(VISTAS).filter(([k])=>APP||k!=='alarmas').map(([k,[n]])=>
+    `<button class="${k===vista?'on':''}" onclick="ir('${k}')"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${n}</button>`).join('');
+  if(vista==='planilla'&&!verAnteriores){const a=document.getElementById('actual');if(a&&pintar.scroll)a.scrollIntoView({block:'start'});}
+  pintar.scroll=false;
+}
+function ir(k){vista=k;verAnteriores=false;window.scrollTo(0,0);pintar()}
+/* ---------- Datos: se bajan cifrados y se guardan para usar sin internet ---------- */
+const URL_DATOS='https://mgr2001.github.io/guardia/datos.enc';
+async function descifrar(buf,clave){
+  const sal=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+  const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:300000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct)));
+}
+async function bajar(clave){
+  const r=await fetch(URL_DATOS+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('red');
+  const d=await descifrar(new Uint8Array(await r.arrayBuffer()),clave);
+  SEMANAS=d.semanas;COL=d.colores;NOMBRES=Object.keys(COL);
+  localStorage.setItem('colores',JSON.stringify(COL));
+  localStorage.setItem('datos',JSON.stringify(d.semanas));
+  localStorage.setItem('act',d.act);
+}
+async function cargar(){
+  const cache=localStorage.getItem('datos');
+  if(cache)SEMANAS=JSON.parse(cache);else if(window.SEMANAS_LOCAL)SEMANAS=window.SEMANAS_LOCAL;
+  if(SEMANAS){sincDiario();pintar()}
+  const clave=localStorage.getItem('clave');
+  if(!clave){if(!SEMANAS||!localStorage.getItem('sinClave'))pedirClave();return}
+  try{const antes=JSON.stringify(SEMANAS);await bajar(clave);if(JSON.stringify(SEMANAS)!==antes){sincDiario();pintar()}}
+  catch(e){if(e.name==='OperationError'){localStorage.removeItem('clave');pedirClave('La clave cambió. Pedila de nuevo.')}else if(!SEMANAS)pedirClave('Sin conexión. Probá de nuevo con internet.')}
+}
+function pedirClave(msg){
+  $('#nav').innerHTML='';
+  $('#app').innerHTML=`<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center">
+    <div style="text-align:center;margin-bottom:22px"><div style="width:72px;height:72px;border-radius:22px;background:#6A1B9A;margin:0 auto 14px;display:flex;align-items:center;justify-content:center">
+    <svg viewBox="0 0 24 24" width="38" height="38" fill="#fff"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+    <div style="font-size:28px;font-weight:850">Guardia</div><div class="mu">Ingresá la clave del grupo</div></div>
+    <div class="card pad"><input id="clave" type="password" autocomplete="current-password" placeholder="Clave"
+      style="width:100%;font:inherit;font-size:20px;padding:14px;border:1px solid var(--ln);border-radius:14px;background:transparent;color:var(--tx)">
+    <div id="err" style="color:#c62828;font-weight:650;min-height:22px;margin-top:8px">${msg?esc(msg):''}</div>
+    <button class="btn" id="entrar">Entrar</button>
+    ${SEMANAS?'<button class="link" style="width:100%" id="saltear">Seguir sin actualizar</button>':''}</div></div>`;
+  const ir_=async()=>{const c=$('#clave').value.trim();if(!c)return;$('#entrar').textContent='Entrando…';
+    try{await bajar(c);localStorage.setItem('clave',c);localStorage.removeItem('sinClave');vista='hoy';sincDiario();pintar()}
+    catch(e){$('#entrar').textContent='Entrar';$('#err').textContent=e.name==='OperationError'?'Clave incorrecta':'Sin conexión. Revisá internet.'}};
+  $('#entrar').onclick=ir_;$('#clave').onkeydown=e=>{if(e.key==='Enter')ir_()};
+  if($('#saltear'))$('#saltear').onclick=()=>{localStorage.setItem('sinClave','1');pintar()};
+  setTimeout(()=>$('#clave').focus(),50);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SEMANAS)cargar()});
+cargar();
+</script>
+</body>
+</html>
