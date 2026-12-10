@@ -233,6 +233,12 @@ function vAlarmas(){
     ${ok?'<div class="ok">✓ Alarmas activadas</div>':`<button class="btn" onclick="activar()">${activas!=='[]'?'Actualizar alarmas':'Activar alarmas'}</button>`}
     ${activas!=='[]'?`<button class="btn sec" onclick="Android.programar('guardia','[]');aviso('Alarmas desactivadas');pintar()">Desactivar alarmas</button>`:''}
     <button class="btn sec" onclick="Android.probar();aviso('Suena en 10 segundos')">Probar alarma</button></div>`;
+  if(Android.estadoNovedades){
+    const e=JSON.parse(Android.estadoNovedades()||'{}');const u=e.ultima?new Date(e.ultima):null;
+    h+=`<div class="card pad"><h2>Avisos del grupo</h2><div class="mu">Cada 15 minutos el celu mira si alguien cargó vacaciones o cambios y te avisa. Lo que cargás vos no te avisa.</div>
+      <div style="margin-top:8px">${!e.activo?'<b>No activado todavía</b> (necesita internet una vez)':u?`Última revisión: <b>${corta(u)} ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')}</b> · ${esc(e.estado)}`:'Todavía no revisó'}</div>
+      <button class="btn sec" onclick="Android.revisarYa();aviso('Revisando…');setTimeout(pintar,4000)">Revisar ahora</button></div>`;
+  }
   h+=`<div class="card lista"><h2>Próximas alarmas</h2>`+(lista.length?lista.map(a=>`<div class="it"><div><b>${DIA[a.f.getDay()]} ${larga(a.f)}, ${hh}</b><span class="mu">${esc(a.txt.replace('Mañana arranca tu guardia nocturna ',''))}</span></div><span class="cuenta">${faltan(a.f)}</span></div>`).join(''):'<div class="it mu">No hay guardias por delante.</div>')+`</div>`;
   return h;
 }
@@ -425,7 +431,7 @@ function vNov(){
   h+=`<div class="card lista"><h2>Cambios en la planilla</h2>`+(cs.length?cs.map(c=>{const s=SEMANAS.find(x=>x.ini===c.ini)||c;
     return `<div class="it"><div><b>${esc(rolNom(s,c.rol))}: ${esc(c.quien)}</b><span class="mu">Semana del ${rangoSem(c)}${c.antes?' · antes '+esc(c.antes):''}${c.nota?' · '+esc(c.nota):''} · cargó ${esc(c.por)}${puede?` · <button class="quitar" onclick="quitar('${c.id}')">Quitar</button>`:''}</span></div></div>`}).join('')
     :'<div class="it mu">Sin cambios cargados.</div>')+`</div>`;
-  const hs=CAMBIOS.slice(-25).reverse();
+  const hs=CAMBIOS.filter(c=>c.tipo!=='prueba').slice(-25).reverse();
   if(hs.length)h+=`<div class="card lista"><h2>Últimos movimientos</h2>`+hs.map(c=>{const f=new Date(c.t);
     return `<div class="it hist"><div>${esc(c.txt||'')}<span class="mu">${esc(c.por)} · ${corta(f)} ${String(f.getHours()).padStart(2,'0')}:${String(f.getMinutes()).padStart(2,'0')}</span></div></div>`}).join('')+`</div>`;
   h+=`<div class="mu" style="text-align:center;margin-top:14px"><button class="link" onclick="refrescar()">Actualizar ahora</button></div>`;
