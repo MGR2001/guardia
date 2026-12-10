@@ -65,11 +65,22 @@ nav button.on{color:var(--ac)}
 .nombres button i{width:14px;height:14px;border-radius:50%}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1d1b22;color:#fff;padding:11px 18px;border-radius:999px;font-weight:650;font-size:15px;z-index:10;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+.chip .cam{font-size:11px;font-weight:800;color:var(--ac);background:var(--acs);border-radius:999px;padding:1px 6px;margin-left:2px}
+.vac{border-radius:20px;padding:14px 16px;margin-top:12px;background:#fff4d6;color:#4a3800;border:1px solid #f1dc9c}
+.vac b{font-weight:800}
+.form label{display:block;font-size:13px;font-weight:700;color:var(--mu);margin:14px 0 5px}
+.form select,.form input{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:#faf9fc;color:var(--tx)}
+.form .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quitar{border:0;background:none;color:#c62828;font-weight:700;font-size:13px;padding:4px 0}
+.hist{font-size:15px;line-height:1.3}
+.hist .mu{display:block;font-size:13px;margin-top:2px}
+.hoja{max-height:92vh;overflow:auto}
 @media (prefers-color-scheme:dark){
 :root{--bg:#141217;--card:#1f1c24;--tx:#f2eff6;--mu:#a29dab;--ln:#2f2b36;--ac:#d39bf0;--acs:#3a2a45}
 .chip{background:#2a2630}.chip.vos{color:#f0d9ff}
 nav{background:rgba(31,28,36,.95)}
-.hora input,.nombres button{background:#2a2630}
+.hora input,.nombres button,.form select,.form input{background:#2a2630}
+.vac{background:#3a3018;color:#ffe9a8;border-color:#5a4a20}
 .btn{color:#1d1028}
 }
 </style>
@@ -87,9 +98,11 @@ const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']
 const APP=!!window.Android;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let SEMANAS=null;
+let SEMANAS=null, BASE=null; // BASE: planilla original; SEMANAS: con los cambios cargados por el grupo
 let yo=localStorage.getItem('yo')||'';
+const lectura=()=>localStorage.getItem('lectura')==='1';
 let vista='hoy', verAnteriores=false;
+if(APP&&Android.vistaInicial){const v=Android.vistaInicial();if(v)vista=v}
 
 const fecha=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const mas=(f,n)=>{const x=new Date(f);x.setDate(x.getDate()+n);return x};
@@ -109,20 +122,21 @@ function faltan(f){
   const d=Math.round((f-hoy())/864e5);
   return d<=0?'hoy':d===1?'mañana':d<14?`en ${d} días`:`en ${Math.round(d/7)} semanas`;
 }
-function chip(t){
+function chip(t,cam){
   if(!t)return '<span class="vacio">—</span>';
   const n=base(t);
-  return `<span class="chip${n===yo?' vos':''}"><i style="background:${COL[n]||'#ccc'}"></i>${esc(t)}</span>`;
+  return `<span class="chip${n===yo?' vos':''}"><i style="background:${COL[n]||'#ccc'}"></i>${esc(t)}${cam?'<span class="cam">cambio</span>':''}</span>`;
 }
 const fila=(a,b)=>`<div class="fila"><div class="dia">${a}</div><div>${b}</div></div>`;
 function sabado(s){
-  if(s.sp)return[['Sábado · SP',s.sm]];
-  if(s.une)return[['Sábado',s.sm]];
-  return[['Sáb. mañana',s.sm],['Sáb. tarde',s.st]];
+  if(s.sp)return[['Sábado · SP',s.sm,'sm']];
+  if(s.une)return[['Sábado',s.sm,'sm']];
+  return[['Sáb. mañana',s.sm,'sm'],['Sáb. tarde',s.st,'st']];
 }
+const cam=(s,r)=>s.cam&&s.cam[r];
 function finde(s){
   const a=fecha(s.ini),sa=mas(a,5),do_=mas(a,6);
-  return sabado(s).map(([e,n])=>fila(`<b>${e}</b>${corta(sa)}`,chip(n))).join('')+fila(`<b>Domingo</b>${corta(do_)}`,chip(s.dp));
+  return sabado(s).map(([e,n,r])=>fila(`<b>${e}</b>${corta(sa)}`,chip(n,cam(s,r)))).join('')+fila(`<b>Domingo</b>${corta(do_)}`,chip(s.dp,cam(s,'dp')));
 }
 function bloquesGN(n){
   const r=[];
@@ -145,6 +159,9 @@ function vHoy(){
     <div class="sub">Guardia nocturna · del ${rangoSem(s)}</div>
     ${n===yo?'<div class="tag">Sos vos</div>':''}
   </section>`;
+  if(cam(s,'gn'))h+=`<div class="mu" style="margin:8px 4px 0">Cambio cargado por ${esc(s.cam.gn.por)}${s.cam.gn.antes?' · antes: '+esc(s.cam.gn.antes):''}</div>`;
+  const va=vacaciones().filter(v=>fecha(v.desde)<=hoy()&&hoy()<=fecha(v.hasta));
+  if(va.length)h+=`<div class="vac" onclick="ir('nov')">🌴 De vacaciones: ${va.map(v=>`<b>${esc(v.quien)}</b> hasta el ${larga(fecha(v.hasta))}`).join(' · ')}</div>`;
   h+=`<div class="card"><h2>Este fin de semana</h2>${finde(s)}</div>`;
   if(yo){
     const t=hoy(),b=bloquesGN(yo);
@@ -156,7 +173,7 @@ function vHoy(){
     h+=`<div class="card pad"><h2>Personalizá</h2><div class="mu">Elegí tu nombre para ver tus guardias y activar alarmas.</div><button class="btn sec" onclick="elegir()">Elegir mi nombre</button></div>`;
   }
   const p=SEMANAS[i+1];
-  if(p)h+=`<div class="card"><h2>Semana que viene · ${rangoSem(p)}</h2>${fila('<b>Guardia</b>nocturna',chip(p.gn))}${finde(p)}</div>`;
+  if(p)h+=`<div class="card"><h2>Semana que viene · ${rangoSem(p)}</h2>${fila('<b>Guardia</b>nocturna',chip(p.gn,cam(p,'gn')))}${finde(p)}</div>`;
   return h;
 }
 
@@ -183,7 +200,7 @@ function vPlanilla(){
     const s=SEMANAS[k],act=k===semanaActual();
     h+=`<div class="card${act?' ahora':''}" ${act?'id="actual"':''} style="border-left:6px solid ${COL[s.gn]}">
       <div class="semhead"><span class="r">${rangoSem(s)}</span>${act?'<span class="pill">Esta semana</span>':''}</div>
-      ${fila('<b>Guardia</b>nocturna',chip(s.gn))}${finde(s)}</div>`;
+      ${fila('<b>Guardia</b>nocturna',chip(s.gn,cam(s,'gn')))}${finde(s)}</div>`;
   }
   const act=localStorage.getItem('act');
   h+=`<div class="mu" style="text-align:center;margin-top:18px">${act?'Actualizado el '+esc(act):'Datos incluidos en la app'}<br>
@@ -248,8 +265,11 @@ function sincDiario(){
 function elegir(){
   const v=document.createElement('div');v.className='velo';
   v.innerHTML=`<div class="hoja"><h3>¿Quién sos?</h3><div class="mu">Se guarda en este dispositivo.</div><div class="nombres">${
-    NOMBRES.map(n=>`<button data-n="${n}"><i style="background:${COL[n]}"></i>${n}</button>`).join('')}</div></div>`;
-  v.onclick=e=>{const b=e.target.closest('button');if(b){yo=b.dataset.n;localStorage.setItem('yo',yo);pintar()}if(b||e.target===v)v.remove()};
+    NOMBRES.map(n=>`<button data-n="${n}"><i style="background:${COL[n]}"></i>${n}</button>`).join('')}
+    <button data-n="" style="grid-column:1/-1;justify-content:center;font-size:15px;color:var(--mu)">Soy de seguridad · solo ver</button></div></div>`;
+  v.onclick=e=>{const b=e.target.closest('button');
+    if(b){yo=b.dataset.n;localStorage.setItem('yo',yo);localStorage.setItem('lectura',yo?'0':'1');confAndroid();pintar()}
+    if(b||e.target===v)v.remove()};
   document.body.appendChild(v);
 }
 function aviso(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(aviso.k);aviso.k=setTimeout(()=>x.classList.remove('on'),2200)}
@@ -258,15 +278,16 @@ const ICON={
   hoy:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   mias:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   planilla:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
-  alarmas:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/>'
+  alarmas:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3 2 6M19 3l3 3"/>',
+  nov:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'
 };
-const VISTAS={hoy:['Hoy',vHoy],mias:['Mías',vMias],planilla:['Planilla',vPlanilla],alarmas:['Alarmas',vAlarmas]};
+const VISTAS={hoy:['Hoy',vHoy],nov:['Novedades',vNov],mias:['Mías',vMias],planilla:['Planilla',vPlanilla],alarmas:['Alarmas',vAlarmas]};
 function pintar(){
   const t=new Date();
   $('#app').innerHTML=`<header><div class="t">${DIA[t.getDay()]} ${larga(t)}<b>${VISTAS[vista][0]==='Hoy'?'Guardia':VISTAS[vista][0]}</b></div>
     <button class="yo" onclick="elegir()" aria-label="Elegir quién sos">
-      <span class="et">${yo?'Soy · tocá para cambiar':'Tocá para elegir'}</span>
-      <span class="n">${yo?`<i style="background:${COL[yo]}"></i>${esc(yo)}`:'¿Quién sos?'}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></header>`+VISTAS[vista][1]();
+      <span class="et">${yo?'Soy · tocá para cambiar':lectura()?'Solo ver · tocá para cambiar':'Tocá para elegir'}</span>
+      <span class="n">${yo?`<i style="background:${COL[yo]}"></i>${esc(yo)}`:lectura()?'Seguridad':'¿Quién sos?'}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></header>`+VISTAS[vista][1]();
   $('#nav').innerHTML=Object.entries(VISTAS).filter(([k])=>APP||k!=='alarmas').map(([k,[n]])=>
     `<button class="${k===vista?'on':''}" onclick="ir('${k}')"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${n}</button>`).join('');
   if(vista==='planilla'&&!verAnteriores){const a=document.getElementById('actual');if(a&&pintar.scroll)a.scrollIntoView({block:'start'});}
@@ -285,19 +306,179 @@ async function bajar(clave){
   const r=await fetch(URL_DATOS+'?t='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw new Error('red');
   const d=await descifrar(new Uint8Array(await r.arrayBuffer()),clave);
-  SEMANAS=d.semanas;COL=d.colores;NOMBRES=Object.keys(COL);
+  BASE=d.semanas;COL=d.colores;NOMBRES=Object.keys(COL);aplicar();
   localStorage.setItem('colores',JSON.stringify(COL));
   localStorage.setItem('datos',JSON.stringify(d.semanas));
   localStorage.setItem('act',d.act);
 }
 async function cargar(){
   const cache=localStorage.getItem('datos');
-  if(cache)SEMANAS=JSON.parse(cache);else if(window.SEMANAS_LOCAL)SEMANAS=window.SEMANAS_LOCAL;
+  BASE=cache?JSON.parse(cache):(window.SEMANAS_LOCAL||null);
+  aplicar();
   if(SEMANAS){sincDiario();pintar()}
   const clave=localStorage.getItem('clave');
   if(!clave){if(!SEMANAS||!localStorage.getItem('sinClave'))pedirClave();return}
-  try{const antes=JSON.stringify(SEMANAS);await bajar(clave);if(JSON.stringify(SEMANAS)!==antes){sincDiario();sincGuardia();pintar()}}
-  catch(e){if(e.name==='OperationError'){localStorage.removeItem('clave');pedirClave('La clave cambió. Pedila de nuevo.')}else if(!SEMANAS)pedirClave('Sin conexión. Probá de nuevo con internet.')}
+  const antes=JSON.stringify(SEMANAS),nAntes=CAMBIOS.length;
+  try{await bajar(clave)}
+  catch(e){if(e.name==='OperationError'){localStorage.removeItem('clave');pedirClave('La clave cambió. Pedila de nuevo.');return}else if(!SEMANAS){pedirClave('Sin conexión. Probá de nuevo con internet.');return}}
+  try{if(!fbConf())await derivar(clave);await traer();confAndroid()}catch(e){}
+  aplicar();
+  if(JSON.stringify(SEMANAS)!==antes||CAMBIOS.length!==nAntes){sincDiario();sincGuardia();pintar()}
+}
+
+/* ---------- Novedades del grupo (Firebase): vacaciones y cambios, cifrados con la clave ---------- */
+const FB={api:'AIzaSyA8pyZO6ZgehLlbTsuZwPAPPxnQxj7zCBQ',p:'guardia-9e7bc'};
+const FS=`https://firestore.googleapis.com/v1/projects/${FB.p}/databases/(default)/documents`;
+const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+const deb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+const iso=f=>`${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
+let CAMBIOS=JSON.parse(localStorage.getItem('cambios')||'[]');
+const fbConf=()=>JSON.parse(localStorage.getItem('fb')||'null');
+const ROL={gn:'Guardia nocturna',sm:'Sábado',st:'Sábado tarde',dp:'Domingo'};
+const rolNom=(s,r)=>r==='sm'&&!s.sp&&!s.une?'Sábado mañana':ROL[r];
+
+async function derivar(clave){ // de la clave salen la llave de cifrado y el lugar donde se guarda
+  const te=new TextEncoder();
+  const k0=await crypto.subtle.importKey('raw',te.encode(clave),'PBKDF2',false,['deriveBits']);
+  const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:te.encode('guardia-firestore-v1'),iterations:300000,hash:'SHA-256'},k0,512));
+  localStorage.setItem('fb',JSON.stringify({llave:b64(b.slice(0,32)),gid:hex(b.slice(32))}));
+}
+function guardaTok(id,ref,exp){localStorage.setItem('fbTok',JSON.stringify({id,ref,exp:Date.now()+Number(exp)*1000}))}
+async function token(){
+  const c=JSON.parse(localStorage.getItem('fbTok')||'null');
+  if(c&&c.exp>Date.now()+6e4)return c.id;
+  if(c&&c.ref){
+    const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.api,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:c.ref})});
+    if(r.ok){const j=await r.json();guardaTok(j.id_token,j.refresh_token,j.expires_in);return j.id_token}
+  }
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.api,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+  if(!r.ok)throw new Error('red');
+  const j=await r.json();guardaTok(j.idToken,j.refreshToken,j.expiresIn);return j.idToken;
+}
+const llaveAES=()=>crypto.subtle.importKey('raw',deb64(fbConf().llave),'AES-GCM',false,['encrypt','decrypt']);
+async function traer(){ // baja solo lo nuevo
+  const f=fbConf();if(!f)return;
+  const ult=CAMBIOS.length?CAMBIOS[CAMBIOS.length-1].t:'2000-01-01T00:00:00Z';
+  const q={structuredQuery:{from:[{collectionId:'cambios'}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN',value:{timestampValue:ult}}},orderBy:[{field:{fieldPath:'t'}}]}};
+  const r=await fetch(`${FS}/grupos/${f.gid}:runQuery`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify(q)});
+  if(!r.ok)throw new Error('red');
+  const k=await llaveAES();
+  for(const x of await r.json()){
+    if(!x.document)continue;
+    const raw=deb64(x.document.fields.c.stringValue);
+    try{
+      const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12))));
+      o.id=x.document.name.split('/').pop();o.t=x.document.fields.t.timestampValue;CAMBIOS.push(o);
+    }catch(e){}
+  }
+  localStorage.setItem('cambios',JSON.stringify(CAMBIOS));
+  if(APP&&Android.visto&&CAMBIOS.length)Android.visto(CAMBIOS[CAMBIOS.length-1].t);
+}
+async function subir(o){
+  const f=fbConf();if(!f)throw new Error('sinclave');
+  o.por=yo||'?';o.cuando=Date.now();
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await llaveAES(),new TextEncoder().encode(JSON.stringify(o))));
+  const todo=new Uint8Array(12+ct.length);todo.set(iv);todo.set(ct,12);
+  const id=hex(crypto.getRandomValues(new Uint8Array(10)));
+  const w={writes:[{update:{name:`projects/${FB.p}/databases/(default)/documents/grupos/${f.gid}/cambios/${id}`,fields:{c:{stringValue:b64(todo)}}},
+    updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]};
+  const r=await fetch(FS+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify(w)});
+  if(!r.ok)throw new Error('red');
+  await traer();aplicar();sincDiario();sincGuardia();
+}
+function confAndroid(){ // el celu revisa solo cada media hora y avisa si otro cargó algo
+  if(!APP||!Android.novedades)return;
+  const f=fbConf(),c=JSON.parse(localStorage.getItem('fbTok')||'null');
+  if(!f||!c)return;
+  Android.novedades(JSON.stringify({api:FB.api,p:FB.p,gid:f.gid,llave:f.llave,ref:c.ref,yo:yo||'',
+    desde:CAMBIOS.length?CAMBIOS[CAMBIOS.length-1].t:new Date().toISOString()}));
+}
+function vigentes(){const an=new Set(CAMBIOS.filter(c=>c.tipo==='anula').map(c=>c.ref));return CAMBIOS.filter(c=>c.tipo!=='anula'&&!an.has(c.id))}
+const vacaciones=()=>vigentes().filter(c=>c.tipo==='vac').sort((a,b)=>a.desde<b.desde?-1:1);
+function aplicar(){
+  if(!BASE){SEMANAS=null;return}
+  SEMANAS=BASE.map(s=>({...s,cam:{}}));
+  vigentes().filter(c=>c.tipo==='cubre').forEach(c=>{const s=SEMANAS.find(x=>x.ini===c.ini);if(s){s[c.rol]=c.quien;s.cam[c.rol]=c}});
+}
+
+function vNov(){
+  if(!fbConf())return `<div class="card pad"><div class="big">Novedades del grupo</div><div class="mu">Ingresá la clave del grupo para ver y cargar vacaciones y cambios.</div>
+    <button class="btn" onclick="localStorage.removeItem('clave');pedirClave()">Ingresar clave</button></div>`;
+  const t=hoy(),puede=!lectura()&&yo;
+  let h='';
+  if(puede)h+=`<div class="dos" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button class="btn" onclick="formVac()">🌴 Vacaciones</button><button class="btn" onclick="formCambio()">⇄ Cambio</button></div>`;
+  else if(!lectura())h+=`<div class="card pad"><div class="mu">Elegí tu nombre (arriba a la derecha) para poder cargar vacaciones y cambios.</div></div>`;
+  const vs=vacaciones().filter(v=>fecha(v.hasta)>=t);
+  h+=`<div class="card lista"><h2>Vacaciones</h2>`+(vs.length?vs.map(v=>{const d=fecha(v.desde),hh=fecha(v.hasta),ya=d<=t;
+    return `<div class="it"><div><b>${esc(v.quien)} · del ${rango(d,hh)}</b><span class="mu">${v.nota?esc(v.nota)+' · ':''}cargó ${esc(v.por)}${puede?` · <button class="quitar" onclick="quitar('${v.id}')">Quitar</button>`:''}</span></div><span class="cuenta">${ya?'ahora':faltan(d)}</span></div>`}).join('')
+    :'<div class="it mu">Nadie cargó vacaciones.</div>')+`</div>`;
+  const cs=vigentes().filter(c=>c.tipo==='cubre'&&mas(fecha(c.ini),7)>t).sort((a,b)=>a.ini<b.ini?-1:1);
+  h+=`<div class="card lista"><h2>Cambios en la planilla</h2>`+(cs.length?cs.map(c=>{const s=SEMANAS.find(x=>x.ini===c.ini)||c;
+    return `<div class="it"><div><b>${esc(rolNom(s,c.rol))}: ${esc(c.quien)}</b><span class="mu">Semana del ${rangoSem(c)}${c.antes?' · antes '+esc(c.antes):''}${c.nota?' · '+esc(c.nota):''} · cargó ${esc(c.por)}${puede?` · <button class="quitar" onclick="quitar('${c.id}')">Quitar</button>`:''}</span></div></div>`}).join('')
+    :'<div class="it mu">Sin cambios cargados.</div>')+`</div>`;
+  const hs=CAMBIOS.slice(-25).reverse();
+  if(hs.length)h+=`<div class="card lista"><h2>Últimos movimientos</h2>`+hs.map(c=>{const f=new Date(c.t);
+    return `<div class="it hist"><div>${esc(c.txt||'')}<span class="mu">${esc(c.por)} · ${corta(f)} ${String(f.getHours()).padStart(2,'0')}:${String(f.getMinutes()).padStart(2,'0')}</span></div></div>`}).join('')+`</div>`;
+  h+=`<div class="mu" style="text-align:center;margin-top:14px"><button class="link" onclick="refrescar()">Actualizar ahora</button></div>`;
+  return h;
+}
+async function refrescar(){try{await traer();aplicar();sincDiario();sincGuardia();pintar();aviso('Al día')}catch(e){aviso('Sin conexión')}}
+function hoja(html,guardar){
+  const v=document.createElement('div');v.className='velo';
+  v.innerHTML=`<div class="hoja form">${html}<div class="mu" id="ferr" style="color:#c62828;min-height:20px;margin-top:8px"></div>
+    <button class="btn" id="fok">Guardar y avisar a todos</button><button class="link" style="width:100%" id="fno">Cancelar</button></div>`;
+  v.onclick=e=>{if(e.target===v)v.remove()};
+  document.body.appendChild(v);
+  v.querySelector('#fno').onclick=()=>v.remove();
+  v.querySelector('#fok').onclick=async()=>{
+    const b=v.querySelector('#fok'),er=v.querySelector('#ferr');er.textContent='';
+    let o;try{o=guardar(v)}catch(e){er.textContent=e.message;return}
+    b.textContent='Guardando…';b.disabled=true;
+    try{await subir(o);v.remove();aviso('Listo, ya lo ven todos');pintar()}
+    catch(e){b.textContent='Guardar y avisar a todos';b.disabled=false;er.textContent='No se pudo guardar. Revisá internet.'}
+  };
+  return v;
+}
+const opNombres=sel=>NOMBRES.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('');
+function formVac(){
+  const t=iso(hoy());
+  hoja(`<h3>Cargar vacaciones</h3><div class="mu">Lo ven todos y les llega un aviso.</div>
+    <label>Quién</label><select id="q">${opNombres(yo)}</select>
+    <div class="dos"><div><label>Desde</label><input type="date" id="d" value="${t}"></div><div><label>Hasta</label><input type="date" id="h" value="${t}"></div></div>
+    <label>Nota (opcional)</label><input id="n" placeholder="Ej: me cubre Ponzoni" maxlength="140">`,v=>{
+    const q=v.querySelector('#q').value,d=v.querySelector('#d').value,h=v.querySelector('#h').value,n=v.querySelector('#n').value.trim();
+    if(!d||!h)throw new Error('Completá las fechas');
+    if(h<d)throw new Error('"Hasta" no puede ser antes de "desde"');
+    return {tipo:'vac',quien:q,desde:d,hasta:h,nota:n,txt:`${q} de vacaciones del ${rango(fecha(d),fecha(h))}`};
+  });
+}
+function formCambio(){
+  const i=Math.max(0,semanaActual());
+  const sems=SEMANAS.slice(i);
+  const v=hoja(`<h3>Cambio de guardia</h3><div class="mu">Cambia la planilla para todos y les llega un aviso.</div>
+    <label>Semana</label><select id="s">${sems.map(s=>`<option value="${s.ini}">${rangoSem(s)}</option>`).join('')}</select>
+    <label>Qué turno</label><select id="r"></select>
+    <div class="mu" id="ant" style="margin-top:6px"></div>
+    <label>Lo hace</label><input id="q" list="noms" placeholder="Nombre" maxlength="40"><datalist id="noms">${opNombres()}</datalist>
+    <label>Nota (opcional)</label><input id="n" placeholder="Ej: por vacaciones de Gauto" maxlength="140">`,v=>{
+    const s=SEMANAS.find(x=>x.ini===v.querySelector('#s').value),r=v.querySelector('#r').value,q=v.querySelector('#q').value.trim(),n=v.querySelector('#n').value.trim();
+    if(!q)throw new Error('Poné quién lo hace');
+    if(q===s[r])throw new Error('Ya está así en la planilla');
+    return {tipo:'cubre',ini:s.ini,rol:r,quien:q,antes:s[r]||'',nota:n,txt:`${rolNom(s,r)} de la semana del ${rangoSem(s)}: ${q}${s[r]?' (antes '+s[r]+')':''}`};
+  });
+  const sel=v.querySelector('#s'),rs=v.querySelector('#r'),ant=v.querySelector('#ant');
+  const turnos=()=>{const s=SEMANAS.find(x=>x.ini===sel.value);
+    rs.innerHTML=['gn',...sabado(s).map(x=>x[2]),'dp'].map(r=>`<option value="${r}">${rolNom(s,r)}</option>`).join('');mostrar()};
+  const mostrar=()=>{const s=SEMANAS.find(x=>x.ini===sel.value);ant.textContent='Ahora: '+(s[rs.value]||'—')};
+  sel.onchange=turnos;rs.onchange=mostrar;turnos();
+}
+async function quitar(id){
+  const c=CAMBIOS.find(x=>x.id===id);if(!c)return;
+  if(!confirm('¿Quitar esto para todos?\n\n'+(c.txt||'')))return;
+  try{await subir({tipo:'anula',ref:id,txt:'Quitado: '+(c.txt||'')});aviso('Quitado');pintar()}catch(e){aviso('Sin conexión')}
 }
 function pedirClave(msg){
   $('#nav').innerHTML='';
@@ -311,13 +492,20 @@ function pedirClave(msg){
     <button class="btn" id="entrar">Entrar</button>
     ${SEMANAS?'<button class="link" style="width:100%" id="saltear">Seguir sin actualizar</button>':''}</div></div>`;
   const ir_=async()=>{const c=$('#clave').value.trim();if(!c)return;$('#entrar').textContent='Entrando…';
-    try{await bajar(c);localStorage.setItem('clave',c);localStorage.removeItem('sinClave');vista='hoy';sincDiario();pintar()}
+    try{await bajar(c);localStorage.setItem('clave',c);localStorage.removeItem('sinClave');
+      try{await derivar(c);CAMBIOS=[];localStorage.removeItem('cambios');await traer();aplicar();confAndroid()}catch(e){}
+      vista='hoy';sincDiario();sincGuardia();pintar()}
     catch(e){$('#entrar').textContent='Entrar';$('#err').textContent=e.name==='OperationError'?'Clave incorrecta':'Sin conexión. Revisá internet.'}};
   $('#entrar').onclick=ir_;$('#clave').onkeydown=e=>{if(e.key==='Enter')ir_()};
   if($('#saltear'))$('#saltear').onclick=()=>{localStorage.setItem('sinClave','1');pintar()};
   setTimeout(()=>$('#clave').focus(),50);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SEMANAS)cargar()});
+setInterval(async()=>{ // con la app abierta, mira novedades cada 2 minutos
+  if(document.hidden||!fbConf()||document.querySelector('.velo'))return;
+  const n=CAMBIOS.length;try{await traer()}catch(e){return}
+  if(CAMBIOS.length!==n){aplicar();sincDiario();sincGuardia();pintar();aviso('Hay novedades')}
+},120000);
 cargar();
 </script>
 </body>
