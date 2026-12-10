@@ -312,6 +312,7 @@ async function bajar(clave){
   localStorage.setItem('act',d.act);
 }
 async function cargar(){
+  if(!localStorage.getItem('clave')&&window.CLAVE_LOCAL)localStorage.setItem('clave',window.CLAVE_LOCAL); // la app trae la clave
   const cache=localStorage.getItem('datos');
   BASE=cache?JSON.parse(cache):(window.SEMANAS_LOCAL||null);
   aplicar();
