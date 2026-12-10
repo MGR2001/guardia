@@ -16,7 +16,11 @@ header{display:flex;justify-content:space-between;align-items:center;margin:2px 
 header .t{font-size:14px;color:var(--mu);font-weight:600}
 header .t b{display:block;font-size:20px;color:var(--tx);font-weight:800;text-transform:capitalize}
 button{font:inherit;cursor:pointer}
-.yo{border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--tx);display:flex;align-items:center;gap:7px}
+.yo{border:1px solid var(--ln);background:var(--card);border-radius:16px;padding:7px 12px 8px 14px;color:var(--tx);display:flex;flex-direction:column;align-items:flex-end;gap:2px;box-shadow:0 2px 8px -4px rgba(40,10,60,.25)}
+.yo .et{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.yo .n{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800}
+.yo .n i{width:12px;height:12px;border-radius:50%}
+.yo .n svg{width:16px;height:16px;stroke:var(--ac);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .hero{border-radius:24px;padding:22px 22px 20px;color:#16131b;box-shadow:0 8px 24px -14px rgba(40,10,60,.45)}
 .hero .et{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;opacity:.7}
 .hero .nom{font-size:46px;font-weight:850;line-height:1.02;margin:8px 0 6px;letter-spacing:-.01em}
@@ -210,6 +214,7 @@ function vAlarmas(){
     <div class="hora"><div><b>Hora del aviso</b><div class="mu">Suena hasta que lo apagues</div></div>
     <input type="time" value="${hh}" onchange="localStorage.setItem('hora',this.value);pintar()"></div>
     ${ok?'<div class="ok">✓ Alarmas activadas</div>':`<button class="btn" onclick="activar()">${activas!=='[]'?'Actualizar alarmas':'Activar alarmas'}</button>`}
+    ${activas!=='[]'?`<button class="btn sec" onclick="Android.programar('guardia','[]');aviso('Alarmas desactivadas');pintar()">Desactivar alarmas</button>`:''}
     <button class="btn sec" onclick="Android.probar();aviso('Suena en 10 segundos')">Probar alarma</button></div>`;
   h+=`<div class="card lista"><h2>Próximas alarmas</h2>`+(lista.length?lista.map(a=>`<div class="it"><div><b>${DIA[a.f.getDay()]} ${larga(a.f)}, ${hh}</b><span class="mu">${esc(a.txt.replace('Mañana arranca tu guardia nocturna ',''))}</span></div><span class="cuenta">${faltan(a.f)}</span></div>`).join(''):'<div class="it mu">No hay guardias por delante.</div>')+`</div>`;
   return h;
@@ -255,7 +260,9 @@ const VISTAS={hoy:['Hoy',vHoy],mias:['Mías',vMias],planilla:['Planilla',vPlanil
 function pintar(){
   const t=new Date();
   $('#app').innerHTML=`<header><div class="t">${DIA[t.getDay()]} ${larga(t)}<b>${VISTAS[vista][0]==='Hoy'?'Guardia':VISTAS[vista][0]}</b></div>
-    <button class="yo" onclick="elegir()">${yo?`<i style="width:10px;height:10px;border-radius:50%;background:${COL[yo]}"></i>${yo}`:'Elegir nombre'}</button></header>`+VISTAS[vista][1]();
+    <button class="yo" onclick="elegir()" aria-label="Elegir quién sos">
+      <span class="et">${yo?'Soy · tocá para cambiar':'Tocá para elegir'}</span>
+      <span class="n">${yo?`<i style="background:${COL[yo]}"></i>${esc(yo)}`:'¿Quién sos?'}<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></header>`+VISTAS[vista][1]();
   $('#nav').innerHTML=Object.entries(VISTAS).filter(([k])=>APP||k!=='alarmas').map(([k,[n]])=>
     `<button class="${k===vista?'on':''}" onclick="ir('${k}')"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${n}</button>`).join('');
   if(vista==='planilla'&&!verAnteriores){const a=document.getElementById('actual');if(a&&pintar.scroll)a.scrollIntoView({block:'start'});}
