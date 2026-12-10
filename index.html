@@ -236,6 +236,10 @@ function diarios(){
   }
   return r;
 }
+function sincGuardia(){ // si cambia la planilla, las alarmas ya activadas se acomodan solas
+  if(!APP||!yo||Android.programadas('guardia')==='[]')return;
+  Android.programar('guardia',JSON.stringify(alarmas().map(a=>({t:a.t,txt:a.txt}))));
+}
 function sincDiario(){
   if(!APP)return;
   Android.programar('diario',localStorage.getItem('diario')==='1'?JSON.stringify(diarios()):'[]');
@@ -292,7 +296,7 @@ async function cargar(){
   if(SEMANAS){sincDiario();pintar()}
   const clave=localStorage.getItem('clave');
   if(!clave){if(!SEMANAS||!localStorage.getItem('sinClave'))pedirClave();return}
-  try{const antes=JSON.stringify(SEMANAS);await bajar(clave);if(JSON.stringify(SEMANAS)!==antes){sincDiario();pintar()}}
+  try{const antes=JSON.stringify(SEMANAS);await bajar(clave);if(JSON.stringify(SEMANAS)!==antes){sincDiario();sincGuardia();pintar()}}
   catch(e){if(e.name==='OperationError'){localStorage.removeItem('clave');pedirClave('La clave cambió. Pedila de nuevo.')}else if(!SEMANAS)pedirClave('Sin conexión. Probá de nuevo con internet.')}
 }
 function pedirClave(msg){
