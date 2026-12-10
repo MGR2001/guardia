@@ -395,7 +395,13 @@ function confAndroid(){ // el celu revisa solo cada media hora y avisa si otro c
   Android.novedades(JSON.stringify({api:FB.api,p:FB.p,gid:f.gid,llave:f.llave,ref:c.ref,yo:yo||'',
     desde:CAMBIOS.length?CAMBIOS[CAMBIOS.length-1].t:new Date().toISOString()}));
 }
-function vigentes(){const an=new Set(CAMBIOS.filter(c=>c.tipo==='anula').map(c=>c.ref));return CAMBIOS.filter(c=>c.tipo!=='anula'&&!an.has(c.id))}
+// Unas vacaciones solo las puede quitar el que se va o el que las cargo
+const puedeQuitar=(c,quien)=>c.tipo!=='vac'||c.quien===quien||c.por===quien;
+function vigentes(){
+  const porId=Object.fromEntries(CAMBIOS.map(c=>[c.id,c]));
+  const an=new Set(CAMBIOS.filter(a=>a.tipo==='anula'&&porId[a.ref]&&puedeQuitar(porId[a.ref],a.por)).map(a=>a.ref));
+  return CAMBIOS.filter(c=>c.tipo!=='anula'&&!an.has(c.id));
+}
 const vacaciones=()=>vigentes().filter(c=>c.tipo==='vac').sort((a,b)=>a.desde<b.desde?-1:1);
 function aplicar(){
   if(!BASE){SEMANAS=null;return}
@@ -413,7 +419,7 @@ function vNov(){
   else if(!lectura())h+=`<div class="card pad"><div class="mu">Elegí tu nombre (arriba a la derecha) para poder cargar vacaciones y cambios.</div></div>`;
   const vs=vacaciones().filter(v=>fecha(v.hasta)>=t);
   h+=`<div class="card lista"><h2>Vacaciones</h2>`+(vs.length?vs.map(v=>{const d=fecha(v.desde),hh=fecha(v.hasta),ya=d<=t;
-    return `<div class="it"><div><b>${esc(v.quien)} · del ${rango(d,hh)}</b><span class="mu">${v.nota?esc(v.nota)+' · ':''}cargó ${esc(v.por)}${puede?` · <button class="quitar" onclick="quitar('${v.id}')">Quitar</button>`:''}</span></div><span class="cuenta">${ya?'ahora':faltan(d)}</span></div>`}).join('')
+    return `<div class="it"><div><b>${esc(v.quien)} · del ${rango(d,hh)}</b><span class="mu">${v.nota?esc(v.nota)+' · ':''}cargó ${esc(v.por)}${puede&&puedeQuitar(v,yo)?` · <button class="quitar" onclick="quitar('${v.id}')">Quitar</button>`:''}</span></div><span class="cuenta">${ya?'ahora':faltan(d)}</span></div>`}).join('')
     :'<div class="it mu">Nadie cargó vacaciones.</div>')+`</div>`;
   const cs=vigentes().filter(c=>c.tipo==='cubre'&&mas(fecha(c.ini),7)>t).sort((a,b)=>a.ini<b.ini?-1:1);
   h+=`<div class="card lista"><h2>Cambios en la planilla</h2>`+(cs.length?cs.map(c=>{const s=SEMANAS.find(x=>x.ini===c.ini)||c;
