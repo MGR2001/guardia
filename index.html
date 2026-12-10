@@ -100,7 +100,7 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let SEMANAS=null, BASE=null; // BASE: planilla original; SEMANAS: con los cambios cargados por el grupo
 let yo=localStorage.getItem('yo')||'';
-const lectura=()=>localStorage.getItem('lectura')==='1';
+const lectura=()=>false; // sin modo "solo ver": la app es solo para el grupo
 let vista='hoy', verAnteriores=false;
 if(APP&&Android.vistaInicial){const v=Android.vistaInicial();if(v)vista=v}
 
@@ -265,10 +265,9 @@ function sincDiario(){
 function elegir(){
   const v=document.createElement('div');v.className='velo';
   v.innerHTML=`<div class="hoja"><h3>¿Quién sos?</h3><div class="mu">Se guarda en este dispositivo.</div><div class="nombres">${
-    NOMBRES.map(n=>`<button data-n="${n}"><i style="background:${COL[n]}"></i>${n}</button>`).join('')}
-    <button data-n="" style="grid-column:1/-1;justify-content:center;font-size:15px;color:var(--mu)">Soy de seguridad · solo ver</button></div></div>`;
+    NOMBRES.map(n=>`<button data-n="${n}"><i style="background:${COL[n]}"></i>${n}</button>`).join('')}</div></div>`;
   v.onclick=e=>{const b=e.target.closest('button');
-    if(b){yo=b.dataset.n;localStorage.setItem('yo',yo);localStorage.setItem('lectura',yo?'0':'1');confAndroid();pintar()}
+    if(b){yo=b.dataset.n;localStorage.setItem('yo',yo);confAndroid();pintar()}
     if(b||e.target===v)v.remove()};
   document.body.appendChild(v);
 }
@@ -478,8 +477,18 @@ function formCambio(){
 }
 async function quitar(id){
   const c=CAMBIOS.find(x=>x.id===id);if(!c)return;
-  if(!confirm('¿Quitar esto para todos?\n\n'+(c.txt||'')))return;
-  try{await subir({tipo:'anula',ref:id,txt:'Quitado: '+(c.txt||'')});aviso('Quitado');pintar()}catch(e){aviso('Sin conexión')}
+  // (confirm() no funciona dentro de la app de Android: se usa una hoja propia)
+  const v=document.createElement('div');v.className='velo';
+  v.innerHTML=`<div class="hoja"><h3>¿Quitar para todos?</h3><div class="mu" style="margin:6px 0 4px">${esc(c.txt||'')}</div>
+    <button class="btn" id="si" style="background:#c62828;color:#fff">Quitar</button><button class="link" style="width:100%" id="no">Cancelar</button></div>`;
+  v.onclick=e=>{if(e.target===v)v.remove()};
+  document.body.appendChild(v);
+  v.querySelector('#no').onclick=()=>v.remove();
+  v.querySelector('#si').onclick=async()=>{
+    const b=v.querySelector('#si');b.textContent='Quitando…';b.disabled=true;
+    try{await subir({tipo:'anula',ref:id,txt:'Quitado: '+(c.txt||'')});v.remove();aviso('Quitado');pintar()}
+    catch(e){b.textContent='Quitar';b.disabled=false;aviso('Sin conexión')}
+  };
 }
 function pedirClave(msg){
   $('#nav').innerHTML='';
