@@ -479,7 +479,7 @@ function formCambio(){
     const s=SEMANAS.find(x=>x.ini===v.querySelector('#s').value),r=v.querySelector('#r').value,q=v.querySelector('#q').value.trim(),n=v.querySelector('#n').value.trim();
     if(!q)throw new Error('Poné quién lo hace');
     if(q===s[r])throw new Error('Ya está así en la planilla');
-    return {tipo:'cubre',ini:s.ini,rol:r,quien:q,antes:s[r]||'',nota:n,txt:`${rolNom(s,r)} de la semana del ${rangoSem(s)}: ${q}${s[r]?' (antes '+s[r]+')':''}`};
+    return {tipo:'cubre',ini:s.ini,rol:r,quien:q,antes:s[r]||'',nota:n,afecta:[base(q),base(s[r]||'')].filter(Boolean),txt:`${rolNom(s,r)} de la semana del ${rangoSem(s)}: ${q}${s[r]?' (antes '+s[r]+')':''}`};
   });
   const sel=v.querySelector('#s'),rs=v.querySelector('#r'),ant=v.querySelector('#ant');
   const turnos=()=>{const s=SEMANAS.find(x=>x.ini===sel.value);
@@ -498,7 +498,7 @@ async function quitar(id){
   v.querySelector('#no').onclick=()=>v.remove();
   v.querySelector('#si').onclick=async()=>{
     const b=v.querySelector('#si');b.textContent='Quitando…';b.disabled=true;
-    try{await subir({tipo:'anula',ref:id,txt:'Quitado: '+(c.txt||'')});v.remove();aviso('Quitado');pintar()}
+    try{await subir({tipo:'anula',ref:id,txt:'Quitado: '+(c.txt||''),afecta:c.afecta||[]});v.remove();aviso('Quitado');pintar()}
     catch(e){b.textContent='Quitar';b.disabled=false;aviso('Sin conexión')}
   };
 }
